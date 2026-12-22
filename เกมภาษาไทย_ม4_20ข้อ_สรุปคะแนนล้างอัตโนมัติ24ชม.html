@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ร้านชงน้ำสอนคำศัพท์</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Sarabun", system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffedd5, #fed7aa);
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; color: #9a3412; font-size: 26px; }
+    p { color: #431407; margin: 8px 0; line-height: 1.5; }
+    .hidden { display: none; }
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+      margin-top: 18px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #7c2d12;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 2px solid #fdba74;
+      border-radius: 10px;
+      font-size: 16px;
+      color: #431407;
+      background: #fffaf5;
+    }
+    input:focus {
+      outline: none;
+      border-color: #ea580c;
+      background: #ffffff;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 20px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .student-banner {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #7c2d12;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      color: #c2410c;
+      background: #fff7ed;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .order-box {
+      background: #fef3c7;
+      border: 2px dashed #f59e0b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #78350f;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary {
+      background: #ea580c;
+      color: #fff;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-secondary {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 2px solid #fdba74;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .btn-choice {
+      background: #ffedd5;
+      color: #7c2d12;
+      border: 2px solid #fdba74;
+    }
+    .btn-choice:hover { background: #fed7aa; }
+    .btn-choice:disabled { opacity: 0.7; cursor: not-allowed; }
+    .correct { background: #bbf7d0 !important; border-color: #22c55e !important; color: #14532d !important; }
+    .wrong { background: #fecaca !important; border-color: #ef4444 !important; color: #7f1d1d !important; }
+    #feedback {
+      margin-top: 14px;
+      min-height: 28px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .score-circle {
+      font-size: 42px;
+      font-weight: bold;
+      color: #ea580c;
+      margin: 12px 0;
+    }
+    .summary-box {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: left;
+      font-size: 15px;
+      color: #431407;
+    }
+    .summary-box div { margin: 4px 0; }
+
+    .history-box {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 18px;
+      text-align: left;
+      color: #431407;
+      overflow-x: auto;
+    }
+    .history-box h2 {
+      margin: 0 0 10px;
+      color: #9a3412;
+      font-size: 19px;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 420px;
+    }
+    .history-table th, .history-table td {
+      border: 1px solid #fdba74;
+      padding: 7px;
+      text-align: center;
+    }
+    .history-table th {
+      background: #ffedd5;
+    }
+    .history-empty {
+      text-align: center;
+      color: #7c2d12;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- หน้ากรอกข้อมูลก่อนเริ่มเกม -->
+    <div id="start-screen">
+      <h1>📚 เกมตอบคำถามภาษาไทย ม.4</h1>
+      <p>กรอกข้อมูลนักเรียนก่อนเริ่มเกม เพื่อใช้แสดงบนหน้าสรุปคะแนน</p>
+
+      <div class="form-grid">
+        <div>
+          <label for="full-name">ชื่อ - นามสกุล</label>
+          <input id="full-name" type="text" placeholder="เช่น ด.ช.สมชาย ใจดี" autocomplete="name" />
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="student-no">เลขที่</label>
+            <input id="student-no" type="text" inputmode="numeric" placeholder="เช่น 12" />
+          </div>
+          <div>
+            <label for="room-no">ห้อง</label>
+            <input id="room-no" type="text" placeholder="เช่น ม.1/2 หรือ 6/1" />
+          </div>
+        </div>
+      </div>
+
+      <div id="form-error" class="error-msg"></div>
+      <button class="btn-primary" onclick="startGame()">เริ่มเล่นเลย</button>
+    </div>
+
+    <!-- หน้าเล่นเกม -->
+    <div id="game-screen" class="hidden">
+      <div class="student-banner" id="active-student"></div>
+      <div class="status-bar">
+        <span id="progress">ข้อ 1 / 20</span>
+        <span id="score">คะแนน: 0</span>
+      </div>
+      <div class="order-box" id="question-text">ออเดอร์</div>
+      <div class="choices" id="choices-container"></div>
+      <div id="feedback"></div>
+      <button id="next-btn" class="btn-primary hidden" onclick="nextQuestion()">ข้อถัดไป</button>
+    </div>
+
+    <!-- หน้าสรุปผล -->
+    <div id="end-screen" class="hidden">
+      <h1>🎉 ทำแบบทดสอบเรียบร้อย!</h1>
+      <div class="summary-box">
+        <div><strong>ชื่อ-นามสกุล:</strong> <span id="sum-name"></span></div>
+        <div><strong>เลขที่:</strong> <span id="sum-no"></span> | <strong>ห้อง:</strong> <span id="sum-room"></span></div>
+        <div><strong>เวลาที่ทำเสร็จ:</strong> <span id="sum-time"></span></div>
+      </div>
+      <div class="score-circle" id="final-score">0 / 20</div>
+      <p id="summary-msg"></p>
+      <div class="history-box">
+        <h2>📋 สรุปคะแนนผู้เข้าทำแบบทดสอบทุกคน</h2>
+        <div id="history-container"></div>
+      </div>
+      <button class="btn-primary" onclick="replaySameStudent()">เล่นใหม่อีกครั้ง (คนเดิม)</button>
+      <button class="btn-secondary" onclick="backToForm()">เปลี่ยนชื่อ / คนถัดไป</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        order: 'ข้อใดเป็นคำราชาศัพท์ของคำว่า “กิน” เมื่อกล่าวถึงพระมหากษัตริย์',
+        choices: ["เสวย", "รับประทาน", "บริโภค", "ฉัน"],
+        answer: "เสวย",
+        explain: "“เสวย” เป็นคำราชาศัพท์ที่ใช้แทนคำว่า กิน สำหรับพระมหากษัตริย์และพระบรมวงศานุวงศ์"
+      },
+      {
+        order: 'ข้อความ “กรุณาปิดโทรศัพท์มือถือระหว่างการประชุม” ใช้ภาษาในระดับใด',
+        choices: ["ภาษาปาก", "ภาษากึ่งทางการ", "ภาษาทางการ", "ภาษากันเอง"],
+        answer: "ภาษาทางการ",
+        explain: "เป็นถ้อยคำสุภาพและเป็นแบบแผน เหมาะกับสถานการณ์ที่เป็นทางการ"
+      },
+      {
+        order: 'ข้อใดเป็นคำสมาส',
+        choices: ["ราชการ", "น้ำใจ", "แม่บ้าน", "ลูกเสือ"],
+        answer: "ราชการ",
+        explain: "“ราชการ” เกิดจากคำบาลี–สันสกฤต คือ ราช + การ จัดเป็นคำสมาส"
+      },
+      {
+        order: 'ข้อใดเป็นคำสนธิ',
+        choices: ["มหรรณพ", "รถไฟ", "บ้านเรือน", "ดอกไม้"],
+        answer: "มหรรณพ",
+        explain: "“มหรรณพ” มาจาก มหา + อรรณพ โดยมีการเปลี่ยนแปลงเสียงเมื่อคำมาประสมกัน"
+      },
+      {
+        order: 'ประโยคใดเป็นประโยคความรวม',
+        choices: ["ฝนตกหนัก", "ฉันอ่านหนังสือและน้องทำการบ้าน", "คนที่ยืนอยู่หน้าห้องเป็นครู", "โปรดรักษาความสะอาด"],
+        answer: "ฉันอ่านหนังสือและน้องทำการบ้าน",
+        explain: "เป็นประโยคความรวม เพราะนำประโยคใจความสำคัญสองประโยคมาเชื่อมด้วยคำว่า “และ”"
+      },
+      {
+        order: 'ข้อความ “สายลมกระซิบแผ่วเบาข้างหน้าต่าง” ใช้ภาพพจน์ชนิดใด',
+        choices: ["อุปมา", "อุปลักษณ์", "บุคคลวัต", "อติพจน์"],
+        answer: "บุคคลวัต",
+        explain: "เป็นบุคคลวัต เพราะกล่าวถึงสายลมราวกับมีลักษณะของมนุษย์ คือการกระซิบ"
+      },
+      {
+        order: 'ข้อความ “เธอสวยราวกับนางฟ้า” ใช้ภาพพจน์ชนิดใด',
+        choices: ["อุปมา", "อุปลักษณ์", "สัทพจน์", "นามนัย"],
+        answer: "อุปมา",
+        explain: "เป็นอุปมา เพราะเปรียบเทียบโดยใช้คำว่า “ราวกับ”"
+      },
+      {
+        order: 'ข้อความ “ฉันรอเธอมานานเป็นชาติ” ใช้โวหารภาพพจน์แบบใด',
+        choices: ["อธิบายโวหาร", "เทศนาโวหาร", "อติพจน์", "สัทพจน์"],
+        answer: "อติพจน์",
+        explain: "เป็นอติพจน์ เพราะกล่าวเกินจริงเพื่อเน้นความรู้สึกว่ารอนานมาก"
+      },
+      {
+        order: 'การเขียนที่มุ่งเล่าเรื่องราวตามลำดับเหตุการณ์เป็นหลัก เรียกว่าโวหารใด',
+        choices: ["บรรยายโวหาร", "พรรณนาโวหาร", "เทศนาโวหาร", "สาธกโวหาร"],
+        answer: "บรรยายโวหาร",
+        explain: "บรรยายโวหารมุ่งเล่าเหตุการณ์หรือเรื่องราวให้เข้าใจตามลำดับ"
+      },
+      {
+        order: 'โวหารใดมุ่งให้เห็นภาพและเกิดอารมณ์คล้อยตาม',
+        choices: ["บรรยายโวหาร", "พรรณนาโวหาร", "เทศนาโวหาร", "อธิบายโวหาร"],
+        answer: "พรรณนาโวหาร",
+        explain: "พรรณนาโวหารเน้นรายละเอียดเพื่อให้ผู้อ่านเห็นภาพและเกิดความรู้สึก"
+      },
+      {
+        order: 'สำนวน “จับปลาสองมือ” หมายถึงข้อใด',
+        choices: ["ทำงานอย่างรอบคอบ", "มุ่งหวังสองสิ่งพร้อมกันจนพลาดทั้งคู่", "ช่วยเหลือผู้อื่น", "ทำงานหลายอย่างสำเร็จ"],
+        answer: "มุ่งหวังสองสิ่งพร้อมกันจนพลาดทั้งคู่",
+        explain: "หมายถึงทำหรือมุ่งหวังสองอย่างในเวลาเดียวกัน อาจทำให้ไม่ได้ผลดีสักอย่าง"
+      },
+      {
+        order: 'สุภาษิต “น้ำขึ้นให้รีบตัก” สอนเรื่องใด',
+        choices: ["รู้จักประหยัดน้ำ", "ใช้โอกาสเมื่อมีโอกาส", "อดทนรอคอย", "ไม่ประมาทในการเดินทาง"],
+        answer: "ใช้โอกาสเมื่อมีโอกาส",
+        explain: "หมายถึงเมื่อมีโอกาสหรือจังหวะที่ดี ควรรีบลงมือทำ"
+      },
+      {
+        order: 'ข้อใดใช้คำได้ถูกต้องตามความหมาย',
+        choices: ["เขายกย่องความผิดของเพื่อน", "เธอมีมนุษยสัมพันธ์ดี", "ฉันอนุญาตให้เขายืมหนังสือโดยไม่อนุญาติ", "เขาสังเกตุเห็นความเปลี่ยนแปลง"],
+        answer: "เธอมีมนุษยสัมพันธ์ดี",
+        explain: "“มนุษยสัมพันธ์” หมายถึงความสัมพันธ์ระหว่างบุคคล ส่วนคำที่ถูกต้องคือ “อนุญาต” และ “สังเกต”"
+      },
+      {
+        order: 'ข้อใดสะกดถูกต้องทุกคำ',
+        choices: ["กะทันหัน, สังเกต, อนุญาต", "กระทันหัน, สังเกตุ, อนุญาติ", "กะทันหัน, สังเกตุ, อนุญาต", "กระทันหัน, สังเกต, อนุญาติ"],
+        answer: "กะทันหัน, สังเกต, อนุญาต",
+        explain: "รูปคำที่ถูกต้องคือ กะทันหัน สังเกต และอนุญาต"
+      },
+      {
+        order: 'ข้อใดเป็นประโยคคำถาม',
+        choices: ["กรุณานั่งลง", "วันนี้อากาศดีมาก", "ใครเป็นผู้แต่งเรื่องนี้", "อย่าส่งเสียงดัง"],
+        answer: "ใครเป็นผู้แต่งเรื่องนี้",
+        explain: "เป็นประโยคคำถาม เพราะต้องการทราบข้อมูลและใช้คำแสดงคำถามว่า “ใคร”"
+      },
+      {
+        order: 'ข้อใดเป็นประโยคความซ้อน',
+        choices: ["พ่ออ่านหนังสือ", "ฉันชอบหนังสือที่เธอแนะนำ", "เขาร้องเพลงและเต้นรำ", "ฝนตกแต่รถยังวิ่ง"],
+        answer: "ฉันชอบหนังสือที่เธอแนะนำ",
+        explain: "เป็นประโยคความซ้อน เพราะมีอนุประโยค “ที่เธอแนะนำ” ขยายคำนาม “หนังสือ”"
+      },
+      {
+        order: 'คำว่า “พระเนตร” หมายถึงอวัยวะใด',
+        choices: ["หู", "ตา", "จมูก", "ปาก"],
+        answer: "ตา",
+        explain: "“พระเนตร” เป็นคำราชาศัพท์ หมายถึง ดวงตา"
+      },
+      {
+        order: 'ข้อใดเป็นคำเลียนเสียงธรรมชาติ (สัทพจน์)',
+        choices: ["ฟ้าร้องครืนครั่น", "ดวงดาวยิ้มให้", "ใจเป็นหิน", "งามดั่งดวงจันทร์"],
+        answer: "ฟ้าร้องครืนครั่น",
+        explain: "สัทพจน์คือการใช้คำเลียนเสียง ซึ่ง “ครืนครั่น” เลียนเสียงฟ้าร้อง"
+      },
+      {
+        order: 'อ่านข้อความ: “การอ่านเป็นประจำช่วยเพิ่มพูนคำศัพท์ ทำให้เข้าใจเรื่องต่าง ๆ ได้ดีขึ้น และฝึกให้คิดอย่างเป็นระบบ” ใจความสำคัญคือข้อใด',
+        choices: ["การอ่านใช้เวลามาก", "การอ่านมีประโยชน์ต่อความรู้และความคิด", "คำศัพท์เป็นสิ่งสำคัญที่สุด", "ทุกคนควรอ่านหนังสือชนิดเดียวกัน"],
+        answer: "การอ่านมีประโยชน์ต่อความรู้และความคิด",
+        explain: "ใจความสำคัญครอบคลุมประโยชน์หลายด้านที่กล่าวไว้ ทั้งคำศัพท์ ความเข้าใจ และการคิด"
+      },
+      {
+        order: 'การย่อความที่ดีควรปฏิบัติอย่างไร',
+        choices: ["คัดลอกทุกประโยคจากต้นฉบับ", "เพิ่มความคิดเห็นส่วนตัวลงไป", "เก็บใจความสำคัญด้วยภาษากระชับ", "เปลี่ยนเนื้อหาให้สนุกขึ้น"],
+        answer: "เก็บใจความสำคัญด้วยภาษากระชับ",
+        explain: "การย่อความต้องรักษาสาระสำคัญของต้นฉบับ ใช้ภาษาของตนเองอย่างกระชับ และไม่เพิ่มความคิดเห็น"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let student = { name: "", no: "", room: "" };
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const formError = document.getElementById("form-error");
+    const activeStudentEl = document.getElementById("active-student");
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const questionText = document.getElementById("question-text");
+    const choicesContainer = document.getElementById("choices-container");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+
+    function startGame() {
+      const nameVal = document.getElementById("full-name").value.trim();
+      const noVal = document.getElementById("student-no").value.trim();
+      const roomVal = document.getElementById("room-no").value.trim();
+
+      if (!nameVal || !noVal || !roomVal) {
+        formError.textContent = "กรุณากรอก ชื่อ-นามสกุล เลขที่ และห้อง ให้ครบก่อนเริ่มเล่น";
+        return;
+      }
+
+      formError.textContent = "";
+      student = { name: nameVal, no: noVal, room: roomVal };
+      replaySameStudent();
+    }
+
+    function replaySameStudent() {
+      currentIndex = 0;
+      score = 0;
+      activeStudentEl.textContent = `👤 ${student.name} | เลขที่ ${student.no} | ห้อง ${student.room}`;
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      showQuestion();
+    }
+
+    function backToForm() {
+      document.getElementById("full-name").value = "";
+      document.getElementById("student-no").value = "";
+      formError.textContent = "";
+      endScreen.classList.add("hidden");
+      gameScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    function showQuestion() {
+      const q = questions[currentIndex];
+      progressEl.textContent = `ข้อ ${currentIndex + 1} / ${questions.length}`;
+      scoreEl.textContent = `คะแนน: ${score}`;
+      questionText.textContent = q.order;
+      feedbackEl.textContent = "";
+      feedbackEl.style.color = "";
+      nextBtn.classList.add("hidden");
+      choicesContainer.innerHTML = "";
+
+      q.choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "btn-choice";
+        btn.textContent = choice;
+        btn.onclick = () => selectAnswer(btn, choice, q);
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedBtn, choice, q) {
+      const allButtons = choicesContainer.querySelectorAll("button");
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (choice === q.answer) {
+        score++;
+        scoreEl.textContent = `คะแนน: ${score}`;
+        feedbackEl.textContent = `✅ ถูกต้อง! ${q.explain}`;
+        feedbackEl.style.color = "#15803d";
+      } else {
+        selectedBtn.classList.add("wrong");
+        feedbackEl.textContent = `❌ ยังไม่ถูก — คำตอบคือ ${q.answer} (${q.explain})`;
+        feedbackEl.style.color = "#b91c1c";
+      }
+
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = (currentIndex === questions.length - 1) ? "ดูสรุปคะแนน" : "ข้อถัดไป";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+
+    // บันทึกผลคะแนนไว้ในเบราว์เซอร์เครื่องนี้ เพื่อให้ดูย้อนหลังได้
+    function getScoreHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("thaiM5ScoreHistory") || "[]");
+        const now = Date.now();
+        const oneDay = 24 * 60 * 60 * 1000;
+
+        // เก็บเฉพาะรายการที่ยังไม่ครบ 24 ชั่วโมง
+        // รายการจากเวอร์ชันเก่าที่ไม่มี timestamp จะถูกล้างออก
+        const recent = saved.filter(item =>
+          Number.isFinite(item.timestamp) &&
+          now - item.timestamp < oneDay &&
+          now >= item.timestamp
+        );
+
+        // บันทึกเฉพาะประวัติที่ยังอยู่ในช่วงเวลา 24 ชั่วโมง
+        localStorage.setItem("thaiM5ScoreHistory", JSON.stringify(recent));
+        return recent;
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveScoreHistory() {
+      const history = getScoreHistory();
+      history.push({
+        name: student.name,
+        no: student.no,
+        room: student.room,
+        score: score,
+        total: questions.length,
+        time: new Date().toLocaleString("th-TH"),
+        timestamp: Date.now()
+      });
+      try {
+        localStorage.setItem("thaiM5ScoreHistory", JSON.stringify(history));
+      } catch (error) {
+        console.warn("ไม่สามารถบันทึกประวัติคะแนนได้", error);
+      }
+    }
+
+    function renderScoreHistory() {
+      const container = document.getElementById("history-container");
+      const history = getScoreHistory();
+
+      if (history.length === 0) {
+        container.innerHTML = '<div class="history-empty">ยังไม่มีผลคะแนน</div>';
+        return;
+      }
+
+      const rows = history.slice().reverse().map((item, index) => `
+        <tr>
+          <td>${history.length - index}</td>
+          <td>${escapeHTML(item.name)}</td>
+          <td>${escapeHTML(item.no)}</td>
+          <td>${escapeHTML(item.room)}</td>
+          <td><strong>${item.score} / ${item.total}</strong></td>
+          <td>${escapeHTML(item.time)}</td>
+        </tr>
+      `).join("");
+
+      container.innerHTML = `
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ลำดับ</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>เลขที่</th>
+              <th>ห้อง</th>
+              <th>คะแนน</th>
+              <th>วันที่และเวลา</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function showResult() {
+      saveScoreHistory();
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+      document.getElementById("sum-name").textContent = student.name;
+      document.getElementById("sum-no").textContent = student.no;
+      document.getElementById("sum-room").textContent = student.room;
+      document.getElementById("sum-time").textContent = new Date().toLocaleString("th-TH");
+      document.getElementById("final-score").textContent = `${score} / ${questions.length}`;
+      renderScoreHistory();
+
+      const msg = document.getElementById("summary-msg");
+      const passScore = Math.ceil(questions.length * 0.6);
+      if (score === questions.length) {
+        msg.textContent = "เก่งมาก! ตอบถูกครบทั้ง 20 ข้อเลย";
+      } else if (score >= passScore) {
+        msg.textContent = "ทำได้ดีมาก ลองอีกนิดจะได้เต็มแล้ว!";
+      } else {
+        msg.textContent = "ไม่เป็นไร ลองทบทวนแล้วกดเล่นใหม่อีกครั้งนะ";
+      }
+    }
+  </script>
+</body>
+</html>
